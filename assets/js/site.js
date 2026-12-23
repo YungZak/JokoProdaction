@@ -173,14 +173,27 @@ for (const btn of filterBtns) {
    Viewer (photos + films)
    ------------------------------------------------------------------------ */
 const viewer = $(".viewer");
+const vStage = $(".viewer__stage");
 const vImg = $(".viewer__img");
 const vVideo = $(".viewer__video");
 const vTitle = $(".viewer__title");
 const vCount = $(".viewer__count");
+const vChrome = [$(".viewer__bar"), ...$$(".viewer__step")];
 let list = [];
 let index = 0;
 let origin = null; // element we opened from, to return focus
+let busy = false; // an open/close animation is running
 
+const EASE = "cubic-bezier(0.2, 0.7, 0.1, 1)";
+const OPEN_MS = 460;
+const CLOSE_MS = 380;
+const BG = "rgb(14 14 14)";
+const BG_0 = "rgb(14 14 14 / 0)";
+
+// Each item keeps the thumbnail it came from: the open/close animation starts and ends there.
+const ratioOf = (img) =>
+  (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight
+    : (Number(img.getAttribute("width")) || 4) / (Number(img.getAttribute("height")) || 3);
 const photoItem = (f) => {
   const img = $("img", f);
   return {
@@ -188,6 +201,8 @@ const photoItem = (f) => {
     src: img.srcset ? img.srcset.split(",").pop().trim().split(" ")[0] : img.src,
     alt: img.alt,
     title: `${$(".cap__t", f).textContent} — ${$(".cap__k", f).textContent}`,
+    thumb: img,
+    ratio: ratioOf(img),
   };
 };
 const filmItem = (b) => ({
@@ -195,7 +210,25 @@ const filmItem = (b) => ({
   src: b.dataset.video,
   poster: b.dataset.poster,
   title: b.dataset.title,
+  thumb: $("img", b),
+  ratio: 16 / 9,
 });
+
+const media = () => (list[index]?.kind === "video" ? vVideo : vImg);
+
+// Size the media box to the largest rectangle of its ratio that fits the stage.
+function fit() {
+  const it = list[index];
+  if (!it) return;
+  const cs = getComputedStyle(vStage);
+  const w = vStage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = vStage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const bw = Math.min(w, h * it.ratio);
+  const el = media();
+  el.style.width = `${Math.round(bw)}px`;
+  el.style.height = `${Math.round(bw / it.ratio)}px`;
+}
+addEventListener("resize", () => viewer.open && fit());
 
 function render() {
   const it = list[index];
@@ -208,42 +241,138 @@ function render() {
     vVideo.removeAttribute("src");
     vVideo.hidden = true;
     vImg.hidden = false;
-    vImg.src = it.src;
     vImg.alt = it.alt;
+    // Show the thumbnail the browser already has, then swap in the large file once decoded.
+    vImg.src = it.thumb.currentSrc || it.src;
+    const big = new Image();
+    big.src = it.src;
+    big.decode().then(() => { if (list[index] === it) vImg.src = it.src; }).catch(() => {});
   } else {
     vImg.hidden = true;
     vImg.removeAttribute("src");
     vVideo.hidden = false;
     vVideo.poster = it.poster || "";
     vVideo.src = it.src;
-    vVideo.play().catch(() => {});
   }
+  fit();
 }
 
-function open(items, i, from) {
+// Transform + clip that make the media box (at rest) look exactly like rect `t`.
+// Scales to cover `t`, then clips the overflow, so cropped thumbnails don't stretch.
+function frameAt(el, t) {
+  const f = el.getBoundingClientRect();
+  const s = Math.max(t.width / f.width, t.height / f.height);
+  const dx = t.left + t.width / 2 - (f.left + f.width / 2);
+  const dy = t.top + t.height / 2 - (f.top + f.height / 2);
+  const ix = Math.max(0, (f.width - t.width / s) / 2);
+  const iy = Math.max(0, (f.height - t.height / s) / 2);
+  return {
+    transform: `translate(${dx}px, ${dy}px) scale(${s})`,
+    clipPath: `inset(${iy}px ${ix}px)`,
+  };
+}
+
+// The thumbnail's rect if a useful part of it is on screen, else null.
+function onScreen(el) {
+  if (!el || el.closest("[hidden]")) return null;
+  const r = el.getBoundingClientRect();
+  if (!r.width || r.bottom < 40 || r.top > innerHeight - 40) return null;
+  return r;
+}
+
+const fadeChrome = (from, to, delay, ms) =>
+  vChrome.forEach((el) => el.animate({ opacity: [from, to] }, { duration: ms, delay, easing: EASE, fill: "backwards" }));
+
+async function open(items, i, from, fromEl) {
+  if (busy) return;
   list = items;
   index = i;
   origin = from;
   if (video) video.pause();
-  render();
-  viewer.showModal();
   document.body.style.overflow = "hidden";
+  viewer.showModal();
+  render();
+
+  const el = media();
+  const thumb = fromEl || list[index].thumb;
+  const t = onScreen(thumb);
+  if (reduceMotion) {
+    if (el === vVideo) vVideo.play().catch(() => {});
+    return;
+  }
+  busy = true;
+  const at = t ? frameAt(el, t) : { transform: "scale(0.94)", clipPath: "inset(0px 0px)" };
+  if (t && thumb.tagName === "IMG") thumb.style.visibility = "hidden";
+  viewer.animate({ backgroundColor: [BG_0, BG] }, { duration: OPEN_MS * 0.8, easing: "ease-out" });
+  fadeChrome(0, 1, OPEN_MS * 0.45, 260);
+  const anim = el.animate(
+    [{ ...at, opacity: t ? 1 : 0 }, { transform: "none", clipPath: "inset(0px 0px)", opacity: 1 }],
+    { duration: OPEN_MS, easing: EASE },
+  );
+  await anim.finished.catch(() => {});
+  if (thumb) thumb.style.visibility = "";
+  busy = false;
+  if (el === vVideo && viewer.open) vVideo.play().catch(() => {});
 }
 
-function close() {
+// `start` lets a drag hand over its current transform so the close continues from the finger.
+async function close(start) {
+  if (busy || !viewer.open) return;
+  const el = media();
+  const thumb = list[index]?.thumb;
   vVideo.pause();
-  vVideo.removeAttribute("src");
-  vVideo.load();
-  viewer.close();
-  document.body.style.overflow = "";
-  origin?.focus({ preventScroll: true });
-  // Resume the reel if it is still on screen.
-  if (video && !userPaused && hero.getBoundingClientRect().bottom > 0) video.play().catch(() => {});
+  const finish = () => {
+    vVideo.removeAttribute("src");
+    vVideo.load();
+    el.style.transform = "";
+    el.style.opacity = "";
+    viewer.style.backgroundColor = "";
+    vChrome.forEach((c) => (c.style.opacity = ""));
+    viewer.close();
+    document.body.style.overflow = "";
+    origin?.focus({ preventScroll: true });
+    // Resume the reel if it is still on screen.
+    if (video && !userPaused && hero.getBoundingClientRect().bottom > 0) video.play().catch(() => {});
+  };
+  if (reduceMotion) return finish();
+
+  busy = true;
+  // Measure the box at rest, then restore whatever the drag left on it.
+  const dragged = el.style.transform;
+  el.style.transform = "";
+  const t = onScreen(thumb);
+  const to = t ? frameAt(el, t) : { transform: "scale(0.94)", clipPath: "inset(0px 0px)" };
+  el.style.transform = dragged;
+  if (t) thumb.style.visibility = "hidden";
+
+  const bgNow = getComputedStyle(viewer).backgroundColor;
+  viewer.animate({ backgroundColor: [bgNow, BG_0] }, { duration: CLOSE_MS, easing: "ease-in", fill: "forwards" });
+  vChrome.forEach((c) => c.animate({ opacity: [getComputedStyle(c).opacity, 0] }, { duration: 160, easing: EASE, fill: "forwards" }));
+  const anim = el.animate(
+    [
+      { transform: start || "none", clipPath: "inset(0px 0px)", opacity: 1 },
+      { ...to, opacity: t ? 1 : 0 },
+    ],
+    { duration: CLOSE_MS, easing: EASE, fill: "forwards" },
+  );
+  await anim.finished.catch(() => {});
+  if (thumb) thumb.style.visibility = "";
+  viewer.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  busy = false;
+  finish();
 }
 
 const step = (d) => {
+  if (busy) return;
   index = (index + d + list.length) % list.length;
   render();
+  if (!reduceMotion) {
+    media().animate(
+      { transform: [`translateX(${d * 24}px)`, "none"], opacity: [0, 1] },
+      { duration: 280, easing: EASE },
+    );
+  }
+  if (media() === vVideo) vVideo.play().catch(() => {});
 };
 
 for (const f of frames) {
@@ -259,11 +388,12 @@ const watch = $(".hero__watch");
 if (watch) {
   watch.addEventListener("click", () => {
     const i = chapters[current]?.film ?? 0;
-    open(filmBtns.map(filmItem), i, watch);
+    // Grow out of the playing hero rather than the (off-screen) film thumbnail.
+    open(filmBtns.map(filmItem), i, watch, video);
   });
 }
 
-$(".viewer__close").addEventListener("click", close);
+$(".viewer__close").addEventListener("click", () => close());
 $$(".viewer__step").forEach((b) => b.addEventListener("click", () => step(Number(b.dataset.step))));
 viewer.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
 viewer.addEventListener("keydown", (e) => {
@@ -272,15 +402,41 @@ viewer.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") step(-1);
 });
 
-// Swipe on touch screens
-let x0 = null;
-viewer.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+// Touch: swipe sideways to step, drag down to close (the frame follows the finger).
+let touch = null;
+viewer.addEventListener("touchstart", (e) => {
+  if (busy || e.touches.length > 1 || e.target.closest(".viewer__bar")) return;
+  touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: null };
+}, { passive: true });
+viewer.addEventListener("touchmove", (e) => {
+  if (!touch) return;
+  const dx = e.touches[0].clientX - touch.x;
+  const dy = e.touches[0].clientY - touch.y;
+  if (!touch.axis && Math.hypot(dx, dy) > 10) touch.axis = Math.abs(dy) > Math.abs(dx) ? "y" : "x";
+  if (touch.axis !== "y" || dy <= 0 || reduceMotion) return;
+  const k = Math.min(dy / innerHeight, 1);
+  media().style.transform = `translate(${dx * 0.6}px, ${dy}px) scale(${1 - k * 0.35})`;
+  viewer.style.backgroundColor = `rgb(14 14 14 / ${1 - k * 1.4})`;
+  vChrome.forEach((c) => (c.style.opacity = String(Math.max(0, 1 - k * 4))));
+}, { passive: true });
 viewer.addEventListener("touchend", (e) => {
-  if (x0 === null) return;
-  const dx = e.changedTouches[0].clientX - x0;
-  if (Math.abs(dx) > 50 && list.length > 1) step(dx < 0 ? 1 : -1);
-  x0 = null;
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.x;
+  const dy = e.changedTouches[0].clientY - touch.y;
+  const { axis } = touch;
+  touch = null;
+  if (axis === "x" && Math.abs(dx) > 50 && list.length > 1) return step(dx < 0 ? 1 : -1);
+  if (axis !== "y") return;
+  const el = media();
+  if (dy > 110) return close(el.style.transform || "none");
+  // Not far enough: settle back.
+  const from = el.style.transform;
+  el.style.transform = "";
+  viewer.style.backgroundColor = "";
+  vChrome.forEach((c) => (c.style.opacity = ""));
+  if (from) el.animate({ transform: [from, "none"] }, { duration: 260, easing: EASE });
 });
+viewer.addEventListener("touchcancel", () => (touch = null));
 
 /* ------------------------------------------------------------------------
    Current section in the bar
