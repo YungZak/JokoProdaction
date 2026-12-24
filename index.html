@@ -34,7 +34,7 @@
   <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/media/hero-wide.jpg" as="image" media="(min-aspect-ratio: 4/5)" fetchpriority="high" />
   <link rel="preload" href="assets/media/hero-tall.jpg" as="image" media="(max-aspect-ratio: 4/5)" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/site.css?v=8" />
+  <link rel="stylesheet" href="assets/css/site.css?v=9" />
 </head>
 
 <body>
@@ -109,9 +109,12 @@
       </div>
 
       <ul class="sheet">
-        <li class="frame" data-cat="weddings">
-          <button type="button"><img src="assets/media/w/lake-veil-s.webp" srcset="assets/media/w/lake-veil-s.webp 640w, assets/media/w/lake-veil.webp 1276w" sizes="(min-width: 900px) 31vw, 47vw" alt="Couple under a lace veil by a pond" width="1276" height="720" loading="lazy" decoding="async" /></button>
-          <p class="cap"><span class="cap__t">Lake wedding</span><span class="cap__k">Wedding film, Charlotte</span></p>
+        <li class="frame frame--video" data-cat="weddings">
+          <button type="button" aria-label="Play Lake wedding, 2:26" data-video="assets/media/films/lake-wedding.mp4" data-poster="assets/media/films/lake-wedding.jpg" data-title="Lake wedding">
+            <video class="frame__loop" src="assets/media/w/lake-wedding-loop.mp4" poster="assets/media/w/lake-wedding-loop.webp" width="960" height="542" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="frame__play" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span>
+          </button>
+          <p class="cap"><span class="cap__t">Lake wedding</span><span class="cap__k">Wedding film, 2:26</span></p>
         </li>
         <li class="frame" data-cat="portraits film">
           <button type="button"><img src="assets/media/w/court-couple-s.webp" srcset="assets/media/w/court-couple-s.webp 640w, assets/media/w/court-couple.webp 1600w" sizes="(min-width: 900px) 31vw, 47vw" alt="Couple on a blue tennis court" width="1600" height="1200" loading="lazy" decoding="async" /></button>
@@ -129,14 +132,6 @@
           <button type="button"><img src="assets/media/w/evening-rail-s.webp" srcset="assets/media/w/evening-rail-s.webp 640w, assets/media/w/evening-rail.webp 1280w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman in white posing by a railing downtown" width="1280" height="1600" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Just another evening</span><span class="cap__k">Portra 400</span></p>
         </li>
-        <li class="frame" data-cat="brands">
-          <button type="button"><img src="assets/media/w/coke-sip-s.webp" srcset="assets/media/w/coke-sip-s.webp 640w, assets/media/w/coke-sip.webp 1276w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman drinking from a glass Coca-Cola bottle" width="1276" height="720" loading="lazy" decoding="async" /></button>
-          <p class="cap"><span class="cap__t">Not an ad</span><span class="cap__k">Spec commercial, Los Angeles</span></p>
-        </li>
-        <li class="frame" data-cat="weddings">
-          <button type="button"><img src="assets/media/w/tent-dance-s.webp" srcset="assets/media/w/tent-dance-s.webp 640w, assets/media/w/tent-dance.webp 1272w" sizes="(min-width: 900px) 31vw, 47vw" alt="Bride twirling under string lights in a tent" width="1272" height="716" loading="lazy" decoding="async" /></button>
-          <p class="cap"><span class="cap__t">Tent wedding</span><span class="cap__k">Wedding film</span></p>
-        </li>
         <li class="frame" data-cat="film portraits">
           <button type="button"><img src="assets/media/w/court-bw-s.webp" srcset="assets/media/w/court-bw-s.webp 640w, assets/media/w/court-bw.webp 1600w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman lying on a tennis court with a racket and balls" width="1600" height="1200" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Film session</span><span class="cap__k">Black and white film</span></p>
@@ -149,13 +144,16 @@
           <button type="button"><img src="assets/media/w/bloom-s.webp" srcset="assets/media/w/bloom-s.webp 640w, assets/media/w/bloom.webp 1440w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman under cherry blossoms by the water" width="1440" height="1080" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Spring bloom</span><span class="cap__k">Portra 400, Washington</span></p>
         </li>
-        <li class="frame" data-cat="weddings">
-          <button type="button"><img src="assets/media/w/berhes-hands-s.webp" srcset="assets/media/w/berhes-hands-s.webp 640w, assets/media/w/berhes-hands.webp 720w" sizes="(min-width: 900px) 31vw, 47vw" alt="Groom holding the bride from behind, close on their hands" width="720" height="520" loading="lazy" decoding="async" /></button>
-          <p class="cap"><span class="cap__t">The Berhes</span><span class="cap__k">Wedding film</span></p>
-        </li>
         <li class="frame" data-cat="film">
           <button type="button"><img src="assets/media/w/takeoff-s.webp" srcset="assets/media/w/takeoff-s.webp 640w, assets/media/w/takeoff.webp 1440w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman walking toward a small plane on the tarmac" width="1440" height="1096" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Ready for takeoff</span><span class="cap__k">HP5 Plus 400</span></p>
+        </li>
+        <li class="frame frame--video" data-cat="portraits">
+          <button type="button" aria-label="Play First day of the rest of your life, 1:25" data-video="assets/media/films/first-day.mp4" data-poster="assets/media/films/first-day.jpg" data-title="First day of the rest of your life">
+            <video class="frame__loop" src="assets/media/w/first-day-loop.mp4" poster="assets/media/w/first-day-loop.webp" width="960" height="538" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="frame__play" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span>
+          </button>
+          <p class="cap"><span class="cap__t">First day of the rest of your life</span><span class="cap__k">Portrait film, 1:25</span></p>
         </li>
         <li class="frame" data-cat="brands">
           <button type="button"><img src="assets/media/w/miami-911-s.webp" srcset="assets/media/w/miami-911-s.webp 640w, assets/media/w/miami-911.webp 1440w" sizes="(min-width: 900px) 31vw, 47vw" alt="Black Porsche 911 in a garage" width="1440" height="1080" loading="lazy" decoding="async" /></button>
@@ -181,13 +179,16 @@
           <button type="button"><img src="assets/media/w/city-bw-s.webp" srcset="assets/media/w/city-bw-s.webp 640w, assets/media/w/city-bw.webp 1600w" sizes="(min-width: 900px) 31vw, 47vw" alt="Black and white portrait of a woman in a white blouse" width="1600" height="1200" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">While the city rushes</span><span class="cap__k">Black and white film</span></p>
         </li>
-        <li class="frame" data-cat="weddings">
-          <button type="button"><img src="assets/media/w/lake-golden-s.webp" srcset="assets/media/w/lake-golden-s.webp 640w, assets/media/w/lake-golden.webp 1276w" sizes="(min-width: 900px) 31vw, 47vw" alt="Couple dancing in a field at sunset" width="1276" height="720" loading="lazy" decoding="async" /></button>
-          <p class="cap"><span class="cap__t">Lake wedding</span><span class="cap__k">Wedding film, Charlotte</span></p>
-        </li>
         <li class="frame" data-cat="film portraits">
           <button type="button"><img src="assets/media/w/laundry-2-s.webp" srcset="assets/media/w/laundry-2-s.webp 640w, assets/media/w/laundry-2.webp 1440w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman in a headscarf between washing machines" width="1440" height="1096" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Laundry day</span><span class="cap__k">HP5 Plus 400, Mamiya 645</span></p>
+        </li>
+        <li class="frame frame--video" data-cat="weddings">
+          <button type="button" aria-label="Play Tent wedding, 1:32" data-video="assets/media/films/tent-wedding.mp4" data-poster="assets/media/films/tent-wedding.jpg" data-title="Tent wedding">
+            <video class="frame__loop" src="assets/media/w/tent-wedding-loop.mp4" poster="assets/media/w/tent-wedding-loop.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="frame__play" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span>
+          </button>
+          <p class="cap"><span class="cap__t">Tent wedding</span><span class="cap__k">Wedding film, 1:32</span></p>
         </li>
         <li class="frame" data-cat="film">
           <button type="button"><img src="assets/media/w/capitol-picnic-s.webp" srcset="assets/media/w/capitol-picnic-s.webp 640w, assets/media/w/capitol-picnic.webp 1200w" sizes="(min-width: 900px) 31vw, 47vw" alt="People picnicking under a large tree" width="1200" height="1600" loading="lazy" decoding="async" /></button>
@@ -196,10 +197,6 @@
         <li class="frame" data-cat="film">
           <button type="button"><img src="assets/media/w/alys-s.webp" srcset="assets/media/w/alys-s.webp 640w, assets/media/w/alys.webp 1440w" sizes="(min-width: 900px) 31vw, 47vw" alt="White chapel door and steps in afternoon light" width="1440" height="1104" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Alys Beach</span><span class="cap__k">Portra 400</span></p>
-        </li>
-        <li class="frame" data-cat="brands">
-          <button type="button"><img src="assets/media/w/coke-bottle-s.webp" srcset="assets/media/w/coke-bottle-s.webp 640w, assets/media/w/coke-bottle.webp 1276w" sizes="(min-width: 900px) 31vw, 47vw" alt="Coca-Cola bottle foaming over" width="1276" height="720" loading="lazy" decoding="async" /></button>
-          <p class="cap"><span class="cap__t">Not an ad</span><span class="cap__k">Spec commercial, Los Angeles</span></p>
         </li>
         <li class="frame" data-cat="film portraits">
           <button type="button"><img src="assets/media/w/takeoff-prop-s.webp" srcset="assets/media/w/takeoff-prop-s.webp 640w, assets/media/w/takeoff-prop.webp 1440w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman leaning on a propeller" width="1440" height="1096" loading="lazy" decoding="async" /></button>
@@ -213,10 +210,6 @@
           <button type="button"><img src="assets/media/w/city-stairs-s.webp" srcset="assets/media/w/city-stairs-s.webp 640w, assets/media/w/city-stairs.webp 1600w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman sitting on concrete stairs" width="1600" height="1200" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">While the city rushes</span><span class="cap__k">Black and white film</span></p>
         </li>
-        <li class="frame" data-cat="weddings">
-          <button type="button"><img src="assets/media/w/lake-bride-s.webp" srcset="assets/media/w/lake-bride-s.webp 640w, assets/media/w/lake-bride.webp 1276w" sizes="(min-width: 900px) 31vw, 47vw" alt="Bride turning by a lake in evening light" width="1276" height="720" loading="lazy" decoding="async" /></button>
-          <p class="cap"><span class="cap__t">Lake wedding</span><span class="cap__k">Wedding film, Charlotte</span></p>
-        </li>
         <li class="frame" data-cat="film portraits">
           <button type="button"><img src="assets/media/w/evening-s.webp" srcset="assets/media/w/evening-s.webp 640w, assets/media/w/evening.webp 1600w" sizes="(min-width: 900px) 31vw, 47vw" alt="Woman checking her phone under an arch" width="1600" height="1200" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Just another evening</span><span class="cap__k">Portra 400</span></p>
@@ -224,6 +217,13 @@
         <li class="frame" data-cat="film">
           <button type="button"><img src="assets/media/w/alys-bw-s.webp" srcset="assets/media/w/alys-bw-s.webp 640w, assets/media/w/alys-bw.webp 1440w" sizes="(min-width: 900px) 31vw, 47vw" alt="Figure beside a tall shuttered window" width="1440" height="1080" loading="lazy" decoding="async" /></button>
           <p class="cap"><span class="cap__t">Alys Beach</span><span class="cap__k">Black and white film</span></p>
+        </li>
+        <li class="frame frame--video" data-cat="brands">
+          <button type="button" aria-label="Play Court, 0:35" data-video="assets/media/films/court.mp4" data-poster="assets/media/films/court.jpg" data-title="Court">
+            <video class="frame__loop" src="assets/media/w/court-loop.mp4" poster="assets/media/w/court-loop.webp" width="960" height="538" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="frame__play" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span>
+          </button>
+          <p class="cap"><span class="cap__t">Court</span><span class="cap__k">Short film, 0:35</span></p>
         </li>
         <li class="frame" data-cat="portraits film">
           <button type="button"><img src="assets/media/w/court-bench-s.webp" srcset="assets/media/w/court-bench-s.webp 640w, assets/media/w/court-bench.webp 1600w" sizes="(min-width: 900px) 31vw, 47vw" alt="Couple on a courtside bench, one behind a racket" width="1600" height="1200" loading="lazy" decoding="async" /></button>
@@ -434,7 +434,7 @@
     <button type="button" class="viewer__step viewer__step--next" data-step="1" aria-label="Next">Next</button>
   </dialog>
 
-  <script src="assets/js/site.js?v=2" type="module"></script>
+  <script src="assets/js/site.js?v=3" type="module"></script>
 </body>
 
 </html>

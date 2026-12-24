@@ -172,6 +172,30 @@ for (const btn of filterBtns) {
 /* ------------------------------------------------------------------------
    Viewer (photos + films)
    ------------------------------------------------------------------------ */
+/* Video tiles in the grid: muted loops that play only while on screen. */
+const previews = (() => {
+  const loops = $$(".frame__loop");
+  const seen = new Set();
+  let held = false;
+  const saveData = navigator.connection?.saveData;
+  const sync = (v) => {
+    const on = seen.has(v) && !held && !v.closest("[hidden]");
+    if (on) v.play().catch(() => {});
+    else v.pause();
+  };
+  if (!reduceMotion && !saveData) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) seen.add(e.target);
+        else seen.delete(e.target);
+        sync(e.target);
+      }
+    }, { rootMargin: "120px 0px", threshold: 0.15 });
+    loops.forEach((v) => io.observe(v));
+  }
+  return { hold(on) { held = on; loops.forEach(sync); } };
+})();
+
 const viewer = $(".viewer");
 const vStage = $(".viewer__stage");
 const vImg = $(".viewer__img");
@@ -195,6 +219,10 @@ const ratioOf = (img) =>
   (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight
     : (Number(img.getAttribute("width")) || 4) / (Number(img.getAttribute("height")) || 3);
 const photoItem = (f) => {
+  if (f.classList.contains("frame--video")) {
+    const b = $("button", f);
+    return { ...filmItem(b), thumb: $("video", f) };
+  }
   const img = $("img", f);
   return {
     kind: "photo",
@@ -289,6 +317,7 @@ async function open(items, i, from, fromEl) {
   index = i;
   origin = from;
   if (video) video.pause();
+  previews.hold(true);
   document.body.style.overflow = "hidden";
   viewer.showModal();
   render();
@@ -302,7 +331,7 @@ async function open(items, i, from, fromEl) {
   }
   busy = true;
   const at = t ? frameAt(el, t) : { transform: "scale(0.94)", clipPath: "inset(0px 0px)" };
-  if (t && thumb.tagName === "IMG") thumb.style.visibility = "hidden";
+  if (t && thumb !== video) thumb.style.visibility = "hidden";
   viewer.animate({ backgroundColor: [BG_0, BG] }, { duration: OPEN_MS * 0.8, easing: "ease-out" });
   fadeChrome(0, 1, OPEN_MS * 0.45, 260);
   const anim = el.animate(
@@ -331,6 +360,7 @@ async function close(start) {
     viewer.close();
     document.body.style.overflow = "";
     origin?.focus({ preventScroll: true });
+    previews.hold(false);
     // Resume the reel if it is still on screen.
     if (video && !userPaused && hero.getBoundingClientRect().bottom > 0) video.play().catch(() => {});
   };

@@ -291,6 +291,26 @@ main > section { padding: 0 var(--pad); }
 .frame button { display: block; width: 100%; background: var(--tile); }
 .frame img { width: 100%; height: auto; }
 
+/* Video tiles: a muted loop with a small play mark */
+.frame--video button { position: relative; }
+.frame__loop { display: block; width: 100%; height: auto; object-fit: cover; }
+.frame__play {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: rgb(14 14 14 / 0.55);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 200ms var(--ease), background-color 200ms var(--ease);
+}
+.frame__play svg { margin-left: 2px; }
+.frame--video button:hover .frame__play { transform: scale(1.12); background: rgb(14 14 14 / 0.8); }
+
 /* Images fade in once decoded (set by JS), not on scroll */
 .js .frame img, .js .reels img { opacity: 0; transition: opacity 500ms var(--ease); }
 .js .frame img.is-in, .js .reels img.is-in { opacity: 1; }

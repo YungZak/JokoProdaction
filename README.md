@@ -35,6 +35,8 @@ All media comes from the @joko.production Instagram. Raw downloads and source fo
   story bars and tapping the left/right edge skips.
 - **Work** — every `<li class="frame">` is one photo in `assets/media/w/` (`slug.webp` up to
   1600px, `slug-s.webp` 640px). `data-cat`: any of `weddings portraits brands film`.
+  Video tiles (`frame--video`) play a muted 6-second loop (`w/<film>-loop.mp4`, `.webp` poster)
+  while on screen and open the full film with sound.
   Instagram caps resolution; swap in originals when available.
 - **Films** — web encodes in `assets/media/films/` (4 films, ~43 MB). Only horizontal films with
   sound are listed. To keep the repo light, move films to Cloudflare R2 or Stream and change
